@@ -32,5 +32,74 @@ module Users
         format.html
       end
     end
+
+    def export
+      send_data JSON.pretty_generate(account_export_data),
+        filename: "insta-account-#{current_account.username}-#{Date.current.iso8601}.json",
+        type: "application/json",
+        disposition: "attachment"
+    end
+
+    private
+
+    def account_export_data
+      account = current_account
+      {
+        exported_at: Time.current.iso8601,
+        user: {
+          email: current_user.email,
+          created_at: current_user.created_at,
+        },
+        account: account.slice(
+          "username",
+          "firstname",
+          "lastname",
+          "bio",
+          "website_url",
+          "private_account",
+          "verified",
+          "created_at",
+        ),
+        posts: account.posts.includes(assets: { attachment_attachment: :blob }).order(:id).map do |post|
+          {
+            id: post.id,
+            caption: post.caption,
+            allow_comments: post.allow_comments?,
+            created_at: post.created_at,
+            media: post.assets.map do |asset|
+              blob = asset.attachment.blob if asset.attachment.attached?
+              {
+                id: asset.id,
+                position: asset.position,
+                filename: blob&.filename&.to_s,
+                content_type: blob&.content_type,
+                byte_size: blob&.byte_size,
+              }
+            end,
+          }
+        end,
+        comments: account.comments.with_deleted.order(:id).map do |comment|
+          {
+            id: comment.id,
+            post_id: comment.commentable_id,
+            caption: comment.caption,
+            parent_comment_id: comment.parent_comment_id,
+            deleted_at: comment.deleted_at,
+            created_at: comment.created_at,
+          }
+        end,
+        likes: account.post_likes.order(:id).pluck(:post_id, :created_at).map do |post_id, created_at|
+          { post_id: post_id, created_at: created_at }
+        end,
+        bookmarks: account.bookmarks.where(bookmarkable_type: "Post").order(:id).pluck(:bookmarkable_id, :created_at).map do |post_id, created_at|
+          { post_id: post_id, created_at: created_at }
+        end,
+        followers: account.follower_accounts.order(:id).pluck(:username),
+        following: account.following_accounts.order(:id).pluck(:username),
+        blocked_accounts: AccountBlock.where(blocker: account).joins(:blocked).order(:blocked_id).pluck("accounts.username"),
+        muted_accounts: AccountMute.where(muter: account).joins(:muted).order(:muted_id).pluck("accounts.username"),
+        close_friends: account.close_friends.order(:id).pluck(:username),
+      }
+    end
   end
 end

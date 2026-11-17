@@ -37,6 +37,7 @@
           <p class="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-400">Learn what information is used and how browser cookies work.</p>
         </div>
         <div class="flex shrink-0 flex-wrap gap-4 text-sm font-semibold">
+          <%= link_to "Download your data", export_users_account_path(format: :json), class: "text-rose-700 underline-offset-4 hover:underline dark:text-rose-300" %>
           <%= link_to "Privacy policy", privacy_pages_path, class: "text-rose-700 underline-offset-4 hover:underline dark:text-rose-300" %>
           <%= link_to "Cookie policy", cookies_pages_path, class: "text-rose-700 underline-offset-4 hover:underline dark:text-rose-300" %>
         </div>

@@ -55,6 +55,8 @@ RSpec.describe "Users::Settings", type: :request do
       "Settings",
       "@#{user.account.username}",
       user.email,
+      "Download your data",
+      export_users_account_path(format: :json),
       edit_user_registration_path,
       privacy_pages_path,
       cookies_pages_path,

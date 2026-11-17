@@ -90,6 +90,7 @@ Rails.application.routes.draw do
         get :followings
         get :blocked_accounts
         get :close_friends
+        get :export
       end
     end
     resources :notifications, only: [:index, :show] do
