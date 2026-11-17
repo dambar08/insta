@@ -1,0 +1,86 @@
+<% content_for :title, "@#{@account.username}" %>
+<main class="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+  <header class="flex flex-wrap items-center gap-5 border-b border-slate-200 pb-7 dark:border-slate-800">
+    <div class="grid size-20 shrink-0 place-items-center overflow-hidden rounded-full bg-rose-100 text-2xl font-semibold text-rose-800 dark:bg-rose-950 dark:text-rose-200 sm:size-24">
+      <% if @account.avatar.attached? %>
+        <%= image_tag @account.avatar, alt: "", class: "size-full object-cover" %>
+      <% else %>
+        <%= @account.fullname.first&.upcase || @account.username.first.upcase %>
+      <% end %>
+    </div>
+    <div class="min-w-0 flex-1">
+      <h1 class="font-display text-2xl font-bold">@<%= @account.username %></h1>
+      <% if @account.fullname.present? %>
+        <p class="mt-1 text-slate-600 dark:text-slate-400"><%= @account.fullname %></p>
+      <% end %>
+      <% if @account.bio.present? %>
+        <p class="mt-2 whitespace-pre-line"><%= @account.bio %></p>
+      <% end %>
+      <% if @account.website_url.present? %>
+        <%= link_to @account.website_url, @account.website_url, rel: "nofollow noopener", class: "mt-2 inline-flex text-sm font-semibold text-rose-700 underline-offset-4 hover:underline dark:text-rose-300" %>
+      <% end %>
+      <p class="mt-3 text-sm text-slate-600 dark:text-slate-400">
+        <strong class="text-slate-950 dark:text-white"><%= @account.posts_count %></strong> posts
+        <span class="mx-2" aria-hidden="true">·</span>
+        <strong class="text-slate-950 dark:text-white"><%= @account.followers_count %></strong> followers
+        <span class="mx-2" aria-hidden="true">·</span>
+        <strong class="text-slate-950 dark:text-white"><%= @account.follow_count %></strong> following
+      </p>
+    </div>
+
+    <% if @viewer && @viewer != @account %>
+      <div class="flex flex-wrap gap-2">
+        <% if @is_following %>
+          <%= button_to "Following", users_unfollow_account_path(username: @account.username), method: :delete,
+            class: "min-h-10 rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800" %>
+        <% elsif @follow_request %>
+          <%= button_to "Requested", users_cancel_follow_request_path(id: @follow_request.id), method: :delete,
+            class: "min-h-10 rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800" %>
+        <% else %>
+          <%= button_to(@account.private_account ? "Request to follow" : "Follow", users_follow_account_path(username: @account.username),
+            class: "min-h-10 rounded-full bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700") %>
+        <% end %>
+        <%= button_to(@is_muted ? "Unmute" : "Mute", @is_muted ? users_unmute_account_path(username: @account.username) : users_mute_account_path(username: @account.username),
+          method: @is_muted ? :delete : :post, class: "min-h-10 rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800") %>
+        <% if @is_close_friend %>
+          <%= button_to "Remove from Close Friends", users_remove_close_friend_path(username: @account.username), method: :delete,
+            class: "min-h-10 rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800" %>
+        <% else %>
+          <%= button_to "Add to Close Friends", users_add_close_friend_path(username: @account.username),
+            class: "min-h-10 rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800" %>
+        <% end %>
+        <%= button_to "Block", users_block_account_path(username: @account.username),
+          class: "min-h-10 rounded-full border border-rose-300 px-4 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-50 dark:border-rose-900 dark:text-rose-300 dark:hover:bg-rose-950" %>
+      </div>
+    <% end %>
+  </header>
+
+  <% if @can_view_posts %>
+    <% if @posts.any? %>
+      <section class="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4" aria-label="Posts by @<%= @account.username %>">
+        <% @posts.each do |post| %>
+          <% assets = @assets_by_post_id.fetch(post.id, []) %>
+          <article class="aspect-square overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-900">
+            <% if (asset = assets.find { |item| item.attachment.attached? }) %>
+              <% if asset.attachment.content_type.start_with?("video/") %>
+                <%= video_tag asset.attachment, controls: true, preload: "metadata", class: "size-full object-cover" %>
+              <% else %>
+                <%= image_tag asset.square, alt: post.caption.presence || "Photo shared by @#{@account.username}", class: "size-full object-cover" %>
+              <% end %>
+            <% else %>
+              <div class="grid size-full place-items-center p-4 text-center text-sm text-slate-600 dark:text-slate-400"><%= post.caption %></div>
+            <% end %>
+          </article>
+        <% end %>
+      </section>
+    <% else %>
+      <p class="mt-8 rounded-2xl border border-dashed border-slate-300 p-8 text-center text-slate-600 dark:border-slate-700 dark:text-slate-400">No posts yet.</p>
+    <% end %>
+  <% else %>
+    <section class="mx-auto mt-10 max-w-md text-center">
+      <span class="mx-auto grid size-14 place-items-center rounded-full border-2 border-slate-900 text-2xl dark:border-white" aria-hidden="true">⌑</span>
+      <h2 class="mt-4 font-display text-2xl font-bold">This account is private</h2>
+      <p class="mt-2 text-slate-600 dark:text-slate-400">Follow this account to see their photos and videos.</p>
+    </section>
+  <% end %>
+</main>

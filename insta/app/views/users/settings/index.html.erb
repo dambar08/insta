@@ -1,0 +1,93 @@
+<% content_for :title, "Settings" %>
+<div class="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+  <header class="mb-8 border-b border-slate-200 pb-6 dark:border-slate-800">
+    <p class="text-sm font-semibold uppercase tracking-[0.16em] text-rose-700 dark:text-rose-300">Your account, your call</p>
+    <h1 class="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">Settings</h1>
+    <p class="mt-2 text-slate-600 dark:text-slate-400">Review your account details and find the controls you need.</p>
+  </header>
+
+  <section aria-labelledby="account-heading" class="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+    <div class="flex flex-wrap items-center gap-4 border-b border-slate-200 p-5 dark:border-slate-800 sm:p-6">
+      <div class="grid size-14 shrink-0 place-items-center overflow-hidden rounded-full bg-rose-100 font-semibold text-rose-800 dark:bg-rose-950 dark:text-rose-200">
+        <% if @account.avatar.attached? %>
+          <%= image_tag @account.avatar, alt: "", class: "size-full object-cover" %>
+        <% else %>
+          <%= @account.fullname.first&.upcase || @account.username.first.upcase %>
+        <% end %>
+      </div>
+      <div class="min-w-0 flex-1">
+        <h2 id="account-heading" class="truncate font-display text-xl font-bold"><%= @account.fullname.presence || @account.username %></h2>
+        <p class="truncate text-sm text-slate-600 dark:text-slate-400">@<%= @account.username %> · <%= current_user.email %></p>
+      </div>
+      <%= link_to "View profile", users_account_path, class: "inline-flex min-h-10 items-center justify-center rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold transition hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 dark:border-slate-700 dark:hover:bg-slate-800" %>
+    </div>
+
+    <div class="divide-y divide-slate-200 dark:divide-slate-800">
+      <section class="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+        <div>
+          <h3 class="font-semibold">Login and security</h3>
+          <p class="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-400">Update your email address or password. You will need your current password to confirm changes.</p>
+        </div>
+        <%= link_to "Manage login", edit_user_registration_path, class: "inline-flex min-h-10 shrink-0 items-center justify-center rounded-full bg-slate-950 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200" %>
+      </section>
+
+      <section class="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+        <div>
+          <h3 class="font-semibold">Privacy and information</h3>
+          <p class="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-400">Learn what information is used and how browser cookies work.</p>
+        </div>
+        <div class="flex shrink-0 flex-wrap gap-4 text-sm font-semibold">
+          <%= link_to "Privacy policy", privacy_pages_path, class: "text-rose-700 underline-offset-4 hover:underline dark:text-rose-300" %>
+          <%= link_to "Cookie policy", cookies_pages_path, class: "text-rose-700 underline-offset-4 hover:underline dark:text-rose-300" %>
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+        <div>
+          <h3 class="font-semibold">Notifications</h3>
+          <p class="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-400">Catch up on activity from the people and posts you follow.</p>
+        </div>
+        <%= link_to "View notifications", users_notifications_path, class: "inline-flex min-h-10 shrink-0 items-center justify-center rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold transition hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 dark:border-slate-700 dark:hover:bg-slate-800" %>
+      </section>
+    </div>
+  </section>
+
+  <section class="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+    <h2 class="font-display text-xl font-bold">Profile and privacy</h2>
+    <p class="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-400">Update the details people see and choose who can follow you.</p>
+
+    <%= form_with model: @account, url: users_update_settings_path, method: :patch, class: "mt-5 space-y-4" do |form| %>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <%= form.label :firstname, "First name", class: "text-sm font-semibold" %>
+          <%= form.text_field :firstname, autocomplete: "given-name", class: "mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 dark:border-slate-700 dark:bg-slate-950" %>
+        </div>
+        <div>
+          <%= form.label :lastname, "Last name", class: "text-sm font-semibold" %>
+          <%= form.text_field :lastname, autocomplete: "family-name", class: "mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 dark:border-slate-700 dark:bg-slate-950" %>
+        </div>
+      </div>
+      <div>
+        <%= form.label :bio, class: "text-sm font-semibold" %>
+        <%= form.text_area :bio, rows: 3, maxlength: 500, class: "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 dark:border-slate-700 dark:bg-slate-950" %>
+      </div>
+      <div>
+        <%= form.label :website_url, "Website", class: "text-sm font-semibold" %>
+        <%= form.url_field :website_url, autocomplete: "url", class: "mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 dark:border-slate-700 dark:bg-slate-950" %>
+      </div>
+      <label class="flex items-start gap-3 text-sm leading-6">
+        <%= form.check_box :private_account, class: "mt-1 size-4 rounded border-slate-300 text-rose-600 focus:ring-rose-600" %>
+        <span><span class="font-semibold">Private account</span><br>Approve follow requests before people can see your posts and Stories.</span>
+      </label>
+      <%= form.submit "Save profile settings", class: "inline-flex min-h-11 items-center justify-center rounded-full bg-slate-950 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200" %>
+    <% end %>
+
+    <div class="mt-5 flex flex-wrap gap-4 border-t border-slate-200 pt-4 text-sm font-semibold dark:border-slate-800">
+      <%= link_to "Blocked accounts", blocked_accounts_users_account_path, class: "text-rose-700 underline-offset-4 hover:underline dark:text-rose-300" %>
+      <%= link_to "Close Friends", close_friends_users_account_path, class: "text-rose-700 underline-offset-4 hover:underline dark:text-rose-300" %>
+      <%= link_to "Follow requests", users_follow_requests_path, class: "text-rose-700 underline-offset-4 hover:underline dark:text-rose-300" %>
+    </div>
+  </section>
+
+  <p class="mt-6 text-sm text-slate-500 dark:text-slate-400">For your security, never share your password or sign-in codes with anyone.</p>
+</div>

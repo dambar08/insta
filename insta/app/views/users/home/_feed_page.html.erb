@@ -1,0 +1,11 @@
+<%= turbo_frame_tag "posts_page_#{@pagy.page}", class: "block space-y-6" do %>
+  <%= render partial: "post", collection: @posts, as: :post, locals: { accounts: @accounts_by_id, assets_by_post_id: @assets_by_post_id, liked_post_ids: @liked_post_ids } %>
+
+  <% if @pagy.next %>
+    <%= turbo_frame_tag "posts_page_#{@pagy.next}", src: users_app_root_path(page: @pagy.next), loading: "lazy", class: "block" do %>
+      <div class="flex justify-center py-8">
+        <%= link_to "Load more posts", users_app_root_path(page: @pagy.next), class: "inline-flex min-h-11 items-center justify-center rounded-full border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold transition hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800" %>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>

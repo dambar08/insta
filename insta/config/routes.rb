@@ -66,9 +66,24 @@ Rails.application.routes.draw do
     end
     resources :verification_requests, only: [:index, :show, :create]
     resources :reels, only: [:index, :show]
+    post "posts/:id/like", to: "posts#like", as: :like_post
+    delete "posts/:id/like", to: "posts#unlike", as: :unlike_post
     resources :bookmarks
     resources :settings do
     end
+    patch "settings", to: "settings#update", as: :update_settings
+    post "@:username/follow", to: "relationships#follow", as: :follow_account
+    delete "@:username/follow", to: "relationships#unfollow", as: :unfollow_account
+    delete "follow_requests/:id/cancel", to: "relationships#cancel_follow_request", as: :cancel_follow_request
+    patch "follow_requests/:id/accept", to: "relationships#accept_follow_request", as: :accept_follow_request
+    delete "follow_requests/:id", to: "relationships#reject_follow_request", as: :reject_follow_request
+    get "follow_requests", to: "relationships#follow_requests", as: :follow_requests
+    post "@:username/block", to: "relationships#block", as: :block_account
+    delete "@:username/block", to: "relationships#unblock", as: :unblock_account
+    post "@:username/mute", to: "relationships#mute", as: :mute_account
+    delete "@:username/mute", to: "relationships#unmute", as: :unmute_account
+    post "@:username/close-friends", to: "relationships#add_close_friend", as: :add_close_friend
+    delete "@:username/close-friends", to: "relationships#remove_close_friend", as: :remove_close_friend
     resource :account do
       collection do
         get :followers
@@ -93,7 +108,7 @@ Rails.application.routes.draw do
   end
   get "up" => "rails/health#show", as: :rails_health_check
 
-  get "@:username", to: "users#show"
+  get "@:username", to: "profiles#show"
   draw(:api)
 
   unless Rails.env.production?

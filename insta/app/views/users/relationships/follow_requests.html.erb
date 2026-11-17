@@ -1,0 +1,47 @@
+<% content_for :title, "Follow requests" %>
+<main class="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+  <header class="mb-6">
+    <p class="text-sm font-semibold uppercase tracking-[0.16em] text-rose-700 dark:text-rose-300">Privacy controls</p>
+    <h1 class="mt-2 font-display text-3xl font-bold tracking-tight">Follow requests</h1>
+    <p class="mt-2 text-slate-600 dark:text-slate-400">Choose who can see your private posts and follow-only updates.</p>
+  </header>
+
+  <% if @follow_requests.any? %>
+    <ul class="divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
+      <% @follow_requests.each do |follow_request| %>
+        <% requester = follow_request.account %>
+        <li class="flex flex-wrap items-center gap-4 p-4 sm:p-5">
+          <%= link_to "/@#{requester.username}", class: "grid size-12 shrink-0 place-items-center overflow-hidden rounded-full bg-rose-100 font-semibold text-rose-800 dark:bg-rose-950 dark:text-rose-200" do %>
+            <% if requester.avatar.attached? %>
+              <%= image_tag requester.avatar, alt: "", class: "size-full object-cover" %>
+            <% else %>
+              <%= requester.fullname.first&.upcase || requester.username.first.upcase %>
+            <% end %>
+          <% end %>
+          <div class="min-w-0 flex-1">
+            <%= link_to "@#{requester.username}", "/@#{requester.username}", class: "font-semibold hover:underline" %>
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Requested <%= time_ago_in_words(follow_request.created_at) %> ago</p>
+          </div>
+          <div class="flex gap-2">
+            <%= button_to "Accept", users_accept_follow_request_path(id: follow_request.id), method: :patch,
+              class: "min-h-10 rounded-full bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700" %>
+            <%= button_to "Decline", users_reject_follow_request_path(id: follow_request.id), method: :delete,
+              class: "min-h-10 rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800" %>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+
+    <% if @pagy.next %>
+      <div class="mt-6 text-center">
+        <%= link_to "Load more requests", users_follow_requests_path(page: @pagy.next),
+          class: "inline-flex min-h-11 items-center justify-center rounded-full border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800" %>
+      </div>
+    <% end %>
+  <% else %>
+    <section class="rounded-2xl border border-dashed border-slate-300 p-8 text-center dark:border-slate-700">
+      <h2 class="font-display text-xl font-bold">You’re all caught up</h2>
+      <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">New requests to follow your private account will appear here.</p>
+    </section>
+  <% end %>
+</main>

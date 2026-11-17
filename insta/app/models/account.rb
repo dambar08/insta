@@ -43,7 +43,24 @@ class Account < ApplicationRecord
   has_one :setting, dependent: :destroy
   belongs_to :user, inverse_of: :account, dependent: :destroy
   has_many :posts, inverse_of: :account, dependent: :destroy
+  has_many :post_likes, dependent: :destroy
   has_many :account_pins, inverse_of: :account, dependent: :delete_all
+  has_many :mutes, class_name: "AccountMute", foreign_key: :muter_id, inverse_of: :muter, dependent: :destroy
+  has_many :muted_accounts, through: :mutes, source: :muted
+  has_many :muted_by_relationships,
+    class_name: "AccountMute",
+    foreign_key: :muted_id,
+    inverse_of: :muted,
+    dependent: :destroy
+  has_many :muted_by_accounts, through: :muted_by_relationships, source: :muter
+  has_many :close_friend_memberships, dependent: :destroy, inverse_of: :account
+  has_many :close_friends, through: :close_friend_memberships, source: :close_friend
+  has_many :close_friend_of_relationships,
+    class_name: "CloseFriendMembership",
+    foreign_key: :close_friend_id,
+    inverse_of: :close_friend,
+    dependent: :destroy
+  has_many :close_friend_of_accounts, through: :close_friend_of_relationships, source: :account
   has_many :notifications, inverse_of: :account, dependent: :delete_all
   has_many :bookmarks, inverse_of: :accountable, dependent: :delete_all
   has_many :blocked_blocks,
@@ -72,8 +89,11 @@ class Account < ApplicationRecord
   validates :followings_count, presence: true
   validates :blocked_by_count, presence: true
   validates :blocking_others_count, presence: true
+  validates :bio, length: { maximum: 500 }, allow_nil: true
+  validates :website_url, length: { maximum: 2048 }, allow_blank: true
 
   before_validation :set_username
+  before_validation :set_default_privacy, on: :create
   after_create_commit :send_welcome_notification
 
   def send_welcome_notification
@@ -86,6 +106,10 @@ class Account < ApplicationRecord
 
   def set_username
     self.username = username&.downcase.presence || generate_username
+  end
+
+  def set_default_privacy
+    self.private_account = true if user&.age && user.age < 18
   end
 
   def generate_username
@@ -101,5 +125,9 @@ class Account < ApplicationRecord
 
   def follower_accounts
     followers_by_type(self.class.name)
+  end
+
+  def local?
+    user_id.present?
   end
 end

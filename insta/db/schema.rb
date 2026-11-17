@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2025_10_14_063848) do
+ActiveRecord::Schema[7.2].define(version: 2026_11_17_032200) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -20,6 +20,17 @@ ActiveRecord::Schema[7.2].define(version: 2025_10_14_063848) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["blocker_id", "blocked_id"], name: "index_account_blocks_on_blocker_id_and_blocked_id", unique: true
+  end
+
+  create_table "account_mutes", force: :cascade do |t|
+    t.bigint "muter_id", null: false
+    t.bigint "muted_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["muted_id"], name: "index_account_mutes_on_muted_id"
+    t.index ["muter_id", "muted_id"], name: "index_account_mutes_on_muter_id_and_muted_id", unique: true
+    t.index ["muter_id"], name: "index_account_mutes_on_muter_id"
+    t.check_constraint "muter_id <> muted_id", name: "account_mutes_cannot_mute_self"
   end
 
   create_table "account_pins", force: :cascade do |t|
@@ -51,6 +62,9 @@ ActiveRecord::Schema[7.2].define(version: 2025_10_14_063848) do
     t.boolean "verified", default: false, null: false
     t.datetime "last_post_at"
     t.integer "posts_count", default: 0, null: false
+    t.boolean "private_account", default: false, null: false
+    t.text "bio"
+    t.string "website_url"
     t.index ["last_post_at", "id"], name: "index_accounts_on_last_post_at_and_id", order: { last_post_at: :desc }, where: "(last_post_at IS NOT NULL)"
     t.index ["user_id"], name: "index_accounts_on_user_id"
     t.index ["username"], name: "index_accounts_on_username", unique: true
@@ -271,6 +285,17 @@ ActiveRecord::Schema[7.2].define(version: 2025_10_14_063848) do
     t.index ["reference_account_id"], name: "index_canonical_email_blocks_on_reference_account_id"
   end
 
+  create_table "close_friend_memberships", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "close_friend_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "close_friend_id"], name: "index_close_friend_memberships_on_account_and_friend", unique: true
+    t.index ["account_id"], name: "index_close_friend_memberships_on_account_id"
+    t.index ["close_friend_id"], name: "index_close_friend_memberships_on_close_friend_id"
+    t.check_constraint "account_id <> close_friend_id", name: "close_friend_memberships_cannot_add_self"
+  end
+
   create_table "comments", force: :cascade do |t|
     t.text "body_plain"
     t.bigint "commentable_id"
@@ -414,12 +439,23 @@ ActiveRecord::Schema[7.2].define(version: 2025_10_14_063848) do
     t.index ["uid"], name: "index_oauth_applications_on_uid", unique: true
   end
 
+  create_table "post_likes", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "post_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "post_id"], name: "index_post_likes_on_account_id_and_post_id", unique: true
+    t.index ["account_id"], name: "index_post_likes_on_account_id"
+    t.index ["post_id"], name: "index_post_likes_on_post_id"
+  end
+
   create_table "posts", force: :cascade do |t|
     t.string "caption", default: "", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "account_id", null: false
     t.boolean "allow_comment", default: true, null: false
+    t.integer "likes_count", default: 0, null: false
     t.index ["account_id"], name: "index_posts_on_account_id"
   end
 
@@ -577,13 +613,19 @@ ActiveRecord::Schema[7.2].define(version: 2025_10_14_063848) do
     t.index ["item_type", "item_id"], name: "index_versions_on_item_type_and_item_id"
   end
 
+  add_foreign_key "account_mutes", "accounts", column: "muted_id"
+  add_foreign_key "account_mutes", "accounts", column: "muter_id"
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "close_friend_memberships", "accounts"
+  add_foreign_key "close_friend_memberships", "accounts", column: "close_friend_id"
   add_foreign_key "follow_requests", "accounts", column: "target_account_id"
   add_foreign_key "oauth_access_grants", "oauth_applications", column: "application_id"
   add_foreign_key "oauth_access_grants", "users", column: "resource_owner_id"
   add_foreign_key "oauth_access_tokens", "oauth_applications", column: "application_id"
   add_foreign_key "oauth_access_tokens", "users", column: "resource_owner_id"
+  add_foreign_key "post_likes", "accounts"
+  add_foreign_key "post_likes", "posts"
   add_foreign_key "posts", "accounts"
   add_foreign_key "verification_requests", "accounts"
   add_foreign_key "verification_requests", "admins"

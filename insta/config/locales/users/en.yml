@@ -1,0 +1,26 @@
+en:
+  flash:
+    users:
+      profile_settings_updated: "Your profile settings were updated."
+      posts:
+        liked: "You liked this post."
+        unliked: "You removed your like."
+      relationships:
+        cannot_follow_self: "You cannot follow your own account."
+        unavailable: "This account is unavailable."
+        already_following: "You are already following @%{username}."
+        request_sent: "Follow request sent."
+        following: "You are now following @%{username}."
+        unfollowed: "You unfollowed @%{username}."
+        request_accepted: "Follow request accepted."
+        request_declined: "Follow request declined."
+        request_canceled: "Follow request canceled."
+        cannot_block_self: "You cannot block your own account."
+        blocked: "@%{username} has been blocked."
+        unblocked: "@%{username} has been unblocked."
+        cannot_mute_self: "You cannot mute your own account."
+        muted: "@%{username} has been muted."
+        unmuted: "@%{username} has been unmuted."
+        cannot_add_self: "You cannot add your own account."
+        close_friend_added: "@%{username} was added to Close Friends."
+        close_friend_removed: "@%{username} was removed from Close Friends."

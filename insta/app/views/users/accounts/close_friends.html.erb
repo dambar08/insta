@@ -1,0 +1,24 @@
+<% content_for :title, "Close Friends" %>
+<div class="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+  <header class="mb-6 border-b border-slate-200 pb-5 dark:border-slate-800">
+    <h1 class="font-display text-3xl font-bold">Close Friends</h1>
+    <p class="mt-2 text-slate-600 dark:text-slate-400">Only people on this list can see Stories shared with Close Friends.</p>
+  </header>
+
+  <% if @close_friends.any? %>
+    <ul class="divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
+      <% @close_friends.each do |account| %>
+        <li class="flex items-center justify-between gap-4 p-4">
+          <div class="min-w-0">
+            <p class="truncate font-semibold">@<%= account.username %></p>
+            <p class="truncate text-sm text-slate-500 dark:text-slate-400"><%= account.fullname %></p>
+          </div>
+          <%= button_to "Remove", users_remove_close_friend_path(username: account.username), method: :delete,
+            class: "min-h-10 rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800" %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-slate-600 dark:border-slate-700 dark:text-slate-400">Your Close Friends list is empty. Add people from their profiles.</p>
+  <% end %>
+</div>

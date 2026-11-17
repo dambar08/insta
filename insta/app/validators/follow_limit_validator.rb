@@ -12,7 +12,7 @@ class FollowLimitValidator < ActiveModel::Validator
 
   class << self
     def limit_for_account(account)
-      if account.following_count < LIMIT
+      if account.follow_count < LIMIT
         LIMIT
       else
         [(account.followers_count * RATIO).round, LIMIT].max
@@ -23,6 +23,6 @@ class FollowLimitValidator < ActiveModel::Validator
   private
 
   def limit_reached?(account)
-    account.following_count >= self.class.limit_for_account(account)
+    account.follow_count >= self.class.limit_for_account(account)
   end
 end

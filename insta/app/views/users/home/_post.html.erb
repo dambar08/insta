@@ -1,0 +1,54 @@
+<% account = accounts.fetch(post.account_id) %>
+<% assets = assets_by_post_id.fetch(post.id, []) %>
+<article id="<%= dom_id(post) %>" class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+  <header class="flex items-center gap-3 p-4">
+    <%= link_to users_path(username: account.username), class: "grid size-11 shrink-0 place-items-center overflow-hidden rounded-full bg-rose-100 font-semibold text-rose-800 dark:bg-rose-950 dark:text-rose-200", aria: { label: "Visit @#{account.username}'s profile" } do %>
+      <% if account.avatar.attached? %>
+        <%= image_tag account.avatar, alt: "", class: "size-full object-cover" %>
+      <% else %>
+        <%= account.fullname.first&.upcase || account.username.first.upcase %>
+      <% end %>
+    <% end %>
+    <div class="min-w-0 flex-1">
+      <%= link_to "@#{account.username}", users_path(username: account.username), class: "font-semibold underline-offset-4 hover:underline" %>
+      <% if account.fullname.present? %>
+        <p class="truncate text-sm text-slate-500 dark:text-slate-400"><%= account.fullname %></p>
+      <% end %>
+    </div>
+    <time class="shrink-0 text-xs text-slate-500 dark:text-slate-400" datetime="<%= post.created_at.iso8601 %>"><%= time_ago_in_words(post.created_at) %> ago</time>
+  </header>
+
+  <% if assets.any? %>
+    <div class="flex snap-x snap-mandatory overflow-x-auto bg-slate-100 dark:bg-slate-950" aria-label="Post media">
+      <% assets.each do |asset| %>
+        <% if asset.attachment.attached? %>
+          <% if asset.attachment.content_type.start_with?("video/") %>
+            <%= video_tag asset.attachment, controls: true, preload: "metadata", class: "max-h-[42rem] min-w-full snap-center object-contain" %>
+          <% else %>
+            <%= image_tag asset.square, alt: post.caption.presence || "Photo shared by @#{account.username}", class: "max-h-[42rem] min-w-full snap-center object-contain" %>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="space-y-3 p-4">
+    <% if post.caption.present? %>
+      <p class="whitespace-pre-line leading-7"><span class="mr-2 font-semibold">@<%= account.username %></span><%= post.caption %></p>
+    <% else %>
+      <p class="text-sm text-slate-500 dark:text-slate-400">Shared by <%= link_to "@#{account.username}", users_path(username: account.username), class: "font-semibold underline-offset-4 hover:underline" %></p>
+    <% end %>
+    <div class="flex items-center gap-3">
+      <% if liked_post_ids.include?(post.id) %>
+        <%= button_to "Unlike", users_unlike_post_path(id: post.id), method: :delete,
+          aria: { label: "Unlike post by @#{account.username}" },
+          class: "min-h-10 rounded-full border border-rose-300 px-4 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-50 dark:border-rose-900 dark:text-rose-300 dark:hover:bg-rose-950" %>
+      <% else %>
+        <%= button_to "Like", users_like_post_path(id: post.id),
+          aria: { label: "Like post by @#{account.username}" },
+          class: "min-h-10 rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800" %>
+      <% end %>
+      <span class="text-sm text-slate-600 dark:text-slate-400"><%= pluralize(post.likes_count, "like") %></span>
+    </div>
+  </div>
+</article>
