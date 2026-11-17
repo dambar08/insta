@@ -130,4 +130,9 @@ class Account < ApplicationRecord
   def local?
     user_id.present?
   end
+
+  def blocked_with?(account)
+    AccountBlock.exists?(blocker: self, blocked: account) ||
+      AccountBlock.exists?(blocker: account, blocked: self)
+  end
 end

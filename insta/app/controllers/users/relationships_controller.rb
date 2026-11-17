@@ -107,8 +107,7 @@ module Users
     end
 
     def blocked_by?(account, target = @target)
-      AccountBlock.exists?(blocker: account, blocked: target) ||
-        AccountBlock.exists?(blocker: target, blocked: account)
+      account.blocked_with?(target)
     end
 
     def remove_relationships_with(account)

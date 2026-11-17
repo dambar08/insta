@@ -22,7 +22,6 @@ class ProfilesController < ApplicationController
   def blocked_from_profile?
     return false unless @viewer
 
-    AccountBlock.exists?(blocker: @viewer, blocked: @account) ||
-      AccountBlock.exists?(blocker: @account, blocked: @viewer)
+    @viewer.blocked_with?(@account)
   end
 end

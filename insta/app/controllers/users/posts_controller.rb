@@ -43,12 +43,10 @@ module Users
     end
 
     def ensure_post_visible
-      blocked = AccountBlock.exists?(blocker: @post.account, blocked: current_account) ||
-        AccountBlock.exists?(blocker: current_account, blocked: @post.account)
       private_and_unapproved = @post.account.private_account &&
         @post.account != current_account && !current_account.following?(@post.account)
 
-      head :not_found if blocked || private_and_unapproved
+      head :not_found if @post.account.blocked_with?(current_account) || private_and_unapproved
     end
   end
 end
