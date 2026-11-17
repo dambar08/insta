@@ -35,6 +35,8 @@
 #  index_users_on_unlock_token          (unlock_token) UNIQUE
 #
 class User < ApplicationRecord
+  DELETION_GRACE_PERIOD = 30.days
+
   rolify strict: true
   # has_paper_trail versions: { class_name: "UserVersion" }
   # Include default devise modules. Others available are:
@@ -58,6 +60,29 @@ class User < ApplicationRecord
     return unless dob
 
     @age ||= ((Time.zone.now - dob.to_time) / 1.year.seconds).floor
+  end
+
+  def request_deletion!
+    with_lock do
+      return false if deleted_at.present?
+
+      requested_at = Time.current
+      update!(deleted_at: requested_at)
+      Users::PurgeDeletedAccountJob
+        .set(wait_until: requested_at + DELETION_GRACE_PERIOD)
+        .perform_later(id, requested_at.iso8601(6))
+    end
+    true
+  end
+
+  def cancel_deletion!
+    with_lock do
+      return false if deleted_at.blank?
+      return false if deleted_at <= DELETION_GRACE_PERIOD.ago
+
+      update!(deleted_at: nil)
+    end
+    true
   end
 
   private

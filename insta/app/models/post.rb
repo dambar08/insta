@@ -25,6 +25,8 @@ class Post < ApplicationRecord
   has_many :comments, as: :commentable, inverse_of: :commentable, dependent: :nullify
   has_many :post_likes, dependent: :destroy
 
+  scope :from_available_accounts, -> { joins(account: :user).where(users: { deleted_at: nil }) }
+
   validates :allow_comment, presence: true
 
   counter_culture :account
@@ -34,5 +36,13 @@ class Post < ApplicationRecord
 
   def liked_by?(account)
     post_likes.exists?(account: account)
+  end
+
+  def visible_to?(viewer)
+    return false unless account.available?
+    return false if viewer&.blocked_with?(account)
+    return true unless account.private_account
+
+    viewer == account || viewer&.following?(account) || false
   end
 end

@@ -40,6 +40,34 @@ module Users
         disposition: "attachment"
     end
 
+    def request_deletion
+      password = params[:current_password]
+      unless password.is_a?(String) && current_user.valid_password?(password)
+        redirect_to users_settings_path, alert: t("flash.users.account_deletion.invalid_password")
+        return
+      end
+
+      current_user.request_deletion!
+      redirect_to deletion_pending_users_account_path, notice: t("flash.users.account_deletion.requested")
+    end
+
+    def deletion_pending
+      return redirect_to users_settings_path unless current_user.deleted_at?
+
+      @purge_date = current_user.deleted_at + User::DELETION_GRACE_PERIOD
+      @can_cancel_deletion = current_user.deleted_at > User::DELETION_GRACE_PERIOD.ago
+    end
+
+    def cancel_deletion
+      unless current_user.cancel_deletion!
+        destination = current_user.deleted_at? ? deletion_pending_users_account_path : users_settings_path
+        message = current_user.deleted_at? ? "window_expired" : "not_pending"
+        return redirect_to destination, alert: t("flash.users.account_deletion.#{message}")
+      end
+
+      redirect_to users_app_root_path, notice: t("flash.users.account_deletion.canceled")
+    end
+
     private
 
     def account_export_data

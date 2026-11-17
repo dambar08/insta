@@ -18,7 +18,7 @@ module Users
     private
 
     def feed_posts
-      Post.where(account_id: visible_feed_account_ids)
+      Post.from_available_accounts.where(account_id: visible_feed_account_ids)
         .where.not(account_id: AccountBlock.where(blocker: current_account).select(:blocked_id))
         .where.not(account_id: AccountBlock.where(blocked: current_account).select(:blocker_id))
         .where.not(account_id: AccountMute.where(muter: current_account).select(:muted_id))

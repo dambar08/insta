@@ -1,11 +1,13 @@
-class Users::ReelsController < Users::ApplicationController
-  def index
-    post = Post.all.sample
-    if post.present?
-      redirect_to users_reel_path(post)
+module Users
+  class ReelsController < ApplicationController
+    def index
+      post = Post.from_available_accounts.sample
+      if post.present?
+        redirect_to users_reel_path(post)
+      end
     end
-  end
 
-  def show
+    def show
+    end
   end
 end

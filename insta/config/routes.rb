@@ -2,7 +2,7 @@
 
 Rails.application.routes.draw do
   devise_for :admins
-  devise_for :users
+  devise_for :users, controllers: { registrations: "users/registrations" }
   use_doorkeeper
   if Rails.env.development?
     mount GraphiQL::Rails::Engine, at: "/graphiql", graphql_path: "/graphql"
@@ -91,6 +91,9 @@ Rails.application.routes.draw do
         get :blocked_accounts
         get :close_friends
         get :export
+        get :deletion_pending
+        delete :request_deletion
+        patch :cancel_deletion
       end
     end
     resources :notifications, only: [:index, :show] do

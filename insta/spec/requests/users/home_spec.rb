@@ -57,6 +57,10 @@ RSpec.describe "Users::Home", type: :request do
       expect_blocked_and_muted_posts_hidden
     end
 
+    it "excludes accounts pending deletion from the feed" do
+      expect_pending_deletion_post_hidden(create(:user))
+    end
+
     def create_feed_posts
       6.times do |index|
         create(:post, account: account, caption: "Feed post #{index + 1}", created_at: (index + 1).minutes.ago)
@@ -89,6 +93,16 @@ RSpec.describe "Users::Home", type: :request do
 
     def expect_blocked_and_muted_posts_hidden
       expect(response.body).not_to include("Blocked post", "Muted post")
+    end
+
+    def expect_pending_deletion_post_hidden(author)
+      account.follow(author.account)
+      create(:post, account: author.account, caption: "Pending deletion post")
+      author.update!(deleted_at: Time.current)
+
+      get users_app_root_path
+
+      expect(response.body).not_to include("Pending deletion post")
     end
 
     def expect_final_feed_page

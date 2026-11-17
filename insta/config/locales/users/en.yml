@@ -2,6 +2,12 @@ en:
   flash:
     users:
       profile_settings_updated: "Your profile settings were updated."
+      account_deletion:
+        invalid_password: "Enter your current password to request account deletion."
+        requested: "Your account is hidden and scheduled for deletion in 30 days."
+        canceled: "Account deletion was canceled. Your account is active again."
+        not_pending: "There is no pending account deletion to cancel."
+        window_expired: "The cancellation period has ended. Your account is scheduled for permanent deletion."
       posts:
         liked: "You liked this post."
         unliked: "You removed your like."

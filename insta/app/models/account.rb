@@ -131,6 +131,10 @@ class Account < ApplicationRecord
     user_id.present?
   end
 
+  def available?
+    user.deleted_at.nil?
+  end
+
   def blocked_with?(account)
     AccountBlock.exists?(blocker: self, blocked: account) ||
       AccountBlock.exists?(blocker: account, blocked: self)
