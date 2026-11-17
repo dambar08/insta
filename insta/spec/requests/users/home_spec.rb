@@ -41,6 +41,16 @@ RSpec.describe "Users::Home", type: :request do
       expect_visible_feed_posts
     end
 
+    it "links feed authors to their public profiles" do
+      author = create(:user).account
+      account.follow(author)
+      create(:post, account: author, caption: "Profile link post")
+
+      get users_app_root_path
+
+      expect(response.body).to include(%(href="/@#{author.username}"))
+    end
+
     it "excludes blocked and muted accounts from the feed" do
       create_blocked_and_muted_feed_posts
       get users_app_root_path
