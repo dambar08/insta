@@ -1,34 +1,17 @@
 <% content_for :title, "Privacy" %>
-<% content_for :description, "What information insta collects, how it is used, and the choices you have." %>
-<%= render layout: "legal", locals: { title: "Privacy policy", summary: "A straightforward explanation of the information associated with your account, how it helps us run insta, and the choices available to you." } do %>
-  <h2>Information you share</h2>
-  <p>When you create and use an account, you provide information such as your name, username, and email address. You also choose what to share on insta, including photos, videos, and messages.</p>
-
-  <h2>Information about how you use insta</h2>
-  <p>We may collect basic technical information, such as your device type, and information about how the service is used. This helps us understand whether features are working and where we need to address problems.</p>
-
-  <h2>Why we use information</h2>
+<%= render layout: "legal", locals: { title: "Privacy policy", summary: "What insta collects, why we collect it, and the choices you have." } do %>
+  <h2>What we collect</h2>
+  <p>We collect what you give us: your name, username, email, and the photos, videos and messages you share. We also collect basic technical data, such as your device type and how you use insta.</p>
+  <h2>How we use it</h2>
   <ul>
-    <li>To create and maintain your account and provide the features you request.</li>
-    <li>To show you posts from accounts you follow and support interactions with shared content.</li>
-    <li>To protect the service, investigate abuse, and help keep accounts secure.</li>
-    <li>To diagnose errors, maintain reliability, and improve the experience.</li>
-    <li>To respond to support requests and meet applicable legal obligations.</li>
+    <li>To run insta and show you posts from people you follow.</li>
+    <li>To keep the service safe and stop abuse.</li>
+    <li>To fix problems and improve features.</li>
   </ul>
-
-  <h2>When information is shared</h2>
-  <p>We do not sell your personal information. Information may be shared with service providers that help operate insta, when disclosure is required by law, or when you direct us to share something through your use of the service.</p>
-
-  <h2>Your account and choices</h2>
-  <p>You can review and update account details in Settings. You can also request a copy of your data or delete your account using the available account controls. When you request deletion, your profile and posts disappear from public view right away and are erased from our systems within 30 days. Sign in during that period to cancel the request and restore your account, subject to information that must be retained for legal or security reasons.</p>
-  <p>For browser storage choices, see our <%= link_to "Cookie policy", cookies_pages_path %>. You can also contact us with questions about your information or account.</p>
-
-  <h2>Keeping information safe</h2>
-  <p>We use safeguards intended to protect information from unauthorized access, loss, or misuse. No online service can guarantee perfect security, so choose a strong, unique password and contact us if you think someone else has accessed your account.</p>
-
-  <h2>Changes to this policy</h2>
-  <p>If this policy changes, we will update the date at the top of the page. For important changes, we will provide notice in the app before they take effect.</p>
-
-  <h2>Contact</h2>
-  <p>Questions about privacy? Email <a href="mailto:privacy@insta.example">privacy@insta.example</a>.</p>
+  <h2>Who we share it with</h2>
+  <p>We never sell your personal information. We share it only with service providers who help us run insta, when the law requires it, or when you tell us to.</p>
+  <h2>Your choices</h2>
+  <p>In Settings you can edit your profile, download your data, or delete your account. When you request deletion, your profile and posts disappear from public view right away and are erased from our systems within 30 days. Sign in during that period to cancel the request and restore your account.</p>
+  <h2>Contact us</h2>
+  <p>Questions? Email <a href="mailto:privacy@insta.example">privacy@insta.example</a>.</p>
 <% end %>

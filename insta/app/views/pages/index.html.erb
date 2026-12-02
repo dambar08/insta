@@ -1,35 +1,80 @@
-<div class="h-screen container mx-auto flex flex-col">
-  <div class="grid md:grid-cols-2 flex-1">
-    <div class="md:flex md:items-center md:justify-center">
-      <div class="text-7xl uppercase font-bold">Insta</div>
+<% content_for :title, "Share the little things" %>
+<% content_for :description, "A place to share everyday moments and keep up with the people who matter to you." %>
+<div class="overflow-hidden">
+  <section class="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-16 sm:pb-24 sm:pt-24 lg:grid-cols-[1.1fr_0.9fr]">
+    <div>
+      <p class="inline-flex items-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-4 py-2 text-sm font-semibold text-rose-800 dark:border-rose-900 dark:bg-rose-950 dark:text-rose-200">
+        <span class="size-2 rounded-full bg-rose-500" aria-hidden="true"></span>
+        A little more in touch
+      </p>
+      <h1 class="mt-7 max-w-2xl font-display text-5xl font-extrabold leading-[1.02] tracking-tight sm:text-7xl">The little things are worth sharing.</h1>
+      <p class="mt-7 max-w-xl text-lg leading-8 text-slate-600 dark:text-slate-300">A favorite corner café. A sky that stopped you in your tracks. The small moments that bring people closer, shared with the people you care about.</p>
+      <div class="mt-9 flex flex-wrap gap-3">
+        <%= link_to "Create an account", new_user_registration_path, class: "inline-flex min-h-12 items-center justify-center rounded-full bg-slate-950 px-6 py-3 font-semibold text-white transition hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200" %>
+        <%= link_to "Sign in", new_user_session_path, class: "inline-flex min-h-12 items-center justify-center rounded-full border border-slate-300 px-6 py-3 font-semibold transition hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 dark:border-slate-700 dark:hover:bg-slate-900" %>
+      </div>
+      <p class="mt-5 max-w-lg text-sm leading-6 text-slate-500 dark:text-slate-400">By joining, you agree to our <%= link_to "Terms of Service", tos_pages_path, class: "underline underline-offset-4" %> and <%= link_to "Privacy Policy", privacy_pages_path, class: "underline underline-offset-4" %>, including our <%= link_to "Cookie Policy", cookies_pages_path, class: "underline underline-offset-4" %>.</p>
     </div>
-    <div class="md:flex md:flex-col md:items-start md:justify-center space-y-5">
-      <div class='font-bold text-3xl'>Join today.</div>
-      <div class="max-w-xs w-full space-y-5">
-        <div class="space-y-3">
-          <div><%= link_to "Create an account", new_user_registration_path, class: "block text-black bg-white rounded-full border text-center px-3 py-1 font-medium" %></div>
-          <div class="text-xs">By signing up, you agree to the <%= link_to "Terms of Service", tos_pages_path %> and <%= link_to "Privacy Policy", privacy_pages_path, class: "text-blue-500" %>, including <%= link_to "Cookie Use", cookies_pages_path, class: "text-blue-500" %>.</div>
+
+    <div class="relative mx-auto w-full max-w-lg">
+      <div class="absolute -left-8 top-10 size-28 rounded-full bg-rose-200/70 blur-2xl dark:bg-rose-900/50" aria-hidden="true"></div>
+      <div class="absolute -bottom-6 -right-4 size-36 rounded-full bg-amber-200/70 blur-2xl dark:bg-amber-900/40" aria-hidden="true"></div>
+      <div class="relative rounded-[2rem] border border-slate-200 bg-white p-5 shadow-xl shadow-slate-900/5 dark:border-slate-800 dark:bg-slate-900 sm:p-7">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-4 dark:border-slate-800">
+          <div>
+            <p class="text-sm font-bold">A moment from your circle</p>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">A quiet pause in the day</p>
+          </div>
+          <span class="grid size-10 place-items-center rounded-full bg-rose-100 text-lg dark:bg-rose-950" aria-hidden="true">✦</span>
         </div>
-        <div class="space-y-3">
-          <div class="font-bold">Already have an account?</div>
-          <div><%= link_to "Sign in", new_user_session_path, class: 'font-medium block rounded-full border text-center px-3 py-1' %></div>
-          <div class='font-medium rounded-full border text-center px-3 py-1'>Get the Insta app</div>
+        <div class="mt-5 grid aspect-[4/3] place-items-center overflow-hidden rounded-2xl bg-gradient-to-br from-rose-200 via-orange-100 to-amber-200 dark:from-rose-950 dark:via-slate-800 dark:to-amber-950" role="img" aria-label="Abstract warm-colored illustration of a sunset">
+          <div class="relative size-40 rounded-full bg-gradient-to-b from-amber-100 to-orange-300 shadow-[0_0_70px_rgba(251,146,60,0.35)] dark:from-amber-300 dark:to-rose-500">
+            <div class="absolute -bottom-8 left-1/2 h-16 w-64 -translate-x-1/2 rounded-[50%] bg-rose-700/15 blur-sm dark:bg-rose-200/10"></div>
+          </div>
+        </div>
+        <p class="mt-5 text-sm leading-6 text-slate-600 dark:text-slate-300">A small glimpse into someone’s day can make yours feel a little closer.</p>
+        <div class="mt-5 flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+          <span class="grid size-7 place-items-center rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200" aria-hidden="true">♡</span>
+          <span>Good moments, shared simply</span>
         </div>
       </div>
     </div>
-  </div>
-  <div>
-    <nav class="mb-3">
-      <ul class="flex flex-row justify-center flex-wrap gap-2 divide-x text-xs md:text-sm">
-        <li class="text-center px-3"><%= link_to "About",about_pages_path, class: "text-nowrap" %></li>
-        <li  class="text-center px-3"><%= link_to "Terms of Service",tos_pages_path, class: "text-nowrap" %></li>
-        <li  class="text-center px-3"><%= link_to "Privacy Policy", privacy_pages_path, class: "text-nowrap" %></li>
-        <li  class="text-center px-3"><%= link_to "Cookie Policy", cookies_pages_path, class: "text-nowrap" %></li>
-        <li  class="text-center px-3"><%= link_to "Accessibility", accessibility_pages_path, class: "text-nowrap" %></li>
-        <li  class="text-center px-3">
-          <div class="text-nowrap">&copy; <%= Date.current.year %> Insta</div>
-        </li>
-      </ul>
-    </nav>
-  </div>
+  </section>
+
+  <section class="border-y border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/50">
+    <div class="mx-auto max-w-6xl px-5 py-16 sm:py-20">
+      <p class="text-sm font-semibold uppercase tracking-[0.18em] text-rose-700 dark:text-rose-300">A social space with room to breathe</p>
+      <h2 class="mt-3 max-w-2xl font-display text-3xl font-bold tracking-tight sm:text-4xl">Less pressure to perform. More room to connect.</h2>
+      <div class="mt-10 grid gap-8 md:grid-cols-3">
+        <article class="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-950">
+          <span class="grid size-11 place-items-center rounded-xl bg-rose-100 text-xl dark:bg-rose-950" aria-hidden="true">↗</span>
+          <h3 class="mt-5 font-display text-xl font-bold">Share your day</h3>
+          <p class="mt-2 leading-7 text-slate-600 dark:text-slate-300">Post photos and videos that capture what matters to you, big or small.</p>
+        </article>
+        <article class="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-950">
+          <span class="grid size-11 place-items-center rounded-xl bg-amber-100 text-xl dark:bg-amber-950" aria-hidden="true">◎</span>
+          <h3 class="mt-5 font-display text-xl font-bold">Keep up with your people</h3>
+          <p class="mt-2 leading-7 text-slate-600 dark:text-slate-300">Follow accounts you care about and find their latest moments in one place.</p>
+        </article>
+        <article class="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-950">
+          <span class="grid size-11 place-items-center rounded-xl bg-sky-100 text-xl dark:bg-sky-950" aria-hidden="true">♡</span>
+          <h3 class="mt-5 font-display text-xl font-bold">Make it your own</h3>
+          <p class="mt-2 leading-7 text-slate-600 dark:text-slate-300">Your account is yours to shape. Choose what to share and manage your details in Settings.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-5 py-16 sm:py-20">
+    <div class="rounded-3xl bg-slate-950 px-6 py-10 text-white dark:bg-slate-900 sm:px-12 sm:py-14">
+      <div class="flex flex-col gap-8 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p class="text-sm font-semibold uppercase tracking-[0.18em] text-rose-300">Your next little moment</p>
+          <h2 class="mt-3 font-display text-3xl font-bold tracking-tight sm:text-4xl">Come share it with us.</h2>
+          <p class="mt-3 max-w-xl leading-7 text-slate-300">Start a conversation, catch up with friends, or simply enjoy seeing what everyone is up to.</p>
+        </div>
+        <%= link_to "Join insta", new_user_registration_path, class: "inline-flex min-h-12 shrink-0 items-center justify-center rounded-full bg-white px-6 py-3 font-semibold text-slate-950 transition hover:bg-rose-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" %>
+      </div>
+    </div>
+  </section>
 </div>
