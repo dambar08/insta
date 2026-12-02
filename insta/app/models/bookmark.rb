@@ -23,14 +23,16 @@ class Bookmark < ApplicationRecord
   belongs_to :bookmarkable, polymorphic: true
   belongs_to :accountable, polymorphic: true
 
-  validates :accountable_type, inclusion: { in: ['Account'] }
+  validates :accountable_type, inclusion: { in: ["Account"] }
+  validates :bookmarkable_type, inclusion: { in: ["Post"] }
   validates :bookmarkable_id, uniqueness: { scope: [:accountable_id, :accountable_type, :bookmarkable_type] }
-  validates :bookmarkable_type, inclusion: { in: ['Post'] }
-  validate :pinnable_belongs_to_profile
+  validate :bookmarkable_is_visible_to_account
 
   private
 
-  def pinnable_belongs_to_profile
-    errors.add(:bookmarkable_id, I18n.t("models.bookmark.mark_unpermitted")) if bookmarkable.user_id != account_id
+  def bookmarkable_is_visible_to_account
+    return unless accountable.is_a?(Account) && bookmarkable.is_a?(Post)
+
+    errors.add(:bookmarkable, :invalid) unless bookmarkable.visible_to?(accountable)
   end
 end

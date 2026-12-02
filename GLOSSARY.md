@@ -12,9 +12,21 @@ _Avoid_: Member, profile
 A user's public-facing social identity, including their username, profile, and relationships.
 _Avoid_: User, login
 
+**Bookmark**:
+A private save of another account's Post for later viewing.
+_Avoid_: Like
+
+**Comment**:
+A written response to a Post.
+_Avoid_: Caption
+
 **Post**:
 A lasting publication of captioned photo or video media on an account.
 _Avoid_: Story, Reel
+
+**Reply**:
+A comment written in response to another comment.
+_Avoid_: Nested thread
 
 **Story**:
 An ephemeral photo or video publication that expires from public viewing after 24 hours.

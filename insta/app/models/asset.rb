@@ -15,6 +15,15 @@
 #
 class Asset < ApplicationRecord
   VIEWABLE_TYPES = ["Post"].freeze
+  SUPPORTED_CONTENT_TYPES = [
+    "image/jpeg",
+    "image/png",
+    "image/gif",
+    "image/webp",
+    "video/mp4",
+    "video/webm",
+  ].freeze
+  MAX_FILE_SIZE = 25.megabytes
 
   belongs_to :viewable, polymorphic: true, touch: true
   has_one_attached :attachment
@@ -22,8 +31,7 @@ class Asset < ApplicationRecord
   delegate :key, :attached?, :variant, :variable?, :blob, :filename, to: :attachment
 
   validates :viewable_type, inclusion: { in: VIEWABLE_TYPES }
-
-  default_scope { includes(attachment_attachment: :blob) }
+  validate :attachment_is_supported
 
   def url(style)
     return placeholder(style) unless attachment.attached?
@@ -52,5 +60,16 @@ class Asset < ApplicationRecord
   # Landscape (horizontal)
   def landscape
     attachment.variant(resize_to_fill: [1080, 566])
+  end
+
+  private
+
+  def attachment_is_supported
+    return unless attachment.attached?
+
+    if SUPPORTED_CONTENT_TYPES.exclude?(attachment.content_type)
+      errors.add(:attachment, "must be a JPEG, PNG, GIF, WebP, MP4, or WebM file")
+    end
+    errors.add(:attachment, "must be no larger than 25 MB") if attachment.byte_size > MAX_FILE_SIZE
   end
 end

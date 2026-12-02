@@ -44,6 +44,7 @@ class Account < ApplicationRecord
   belongs_to :user, inverse_of: :account, dependent: :destroy
   has_many :posts, inverse_of: :account, dependent: :destroy
   has_many :post_likes, dependent: :destroy
+  has_many :comments, dependent: :destroy
   has_many :account_pins, inverse_of: :account, dependent: :delete_all
   has_many :mutes, class_name: "AccountMute", foreign_key: :muter_id, inverse_of: :muter, dependent: :destroy
   has_many :muted_accounts, through: :mutes, source: :muted
@@ -62,7 +63,7 @@ class Account < ApplicationRecord
     dependent: :destroy
   has_many :close_friend_of_accounts, through: :close_friend_of_relationships, source: :account
   has_many :notifications, inverse_of: :account, dependent: :delete_all
-  has_many :bookmarks, inverse_of: :accountable, dependent: :delete_all
+  has_many :bookmarks, as: :accountable, inverse_of: :accountable, dependent: :destroy
   has_many :blocked_blocks,
     class_name: "AccountBlock",
     foreign_key: :blocked_id,

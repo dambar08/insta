@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_11_17_032200) do
+ActiveRecord::Schema[7.2].define(version: 2026_11_17_034600) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -304,8 +304,12 @@ ActiveRecord::Schema[7.2].define(version: 2026_11_17_032200) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "deleted_at"
+    t.bigint "account_id"
+    t.bigint "parent_comment_id"
+    t.index ["account_id"], name: "index_comments_on_account_id"
     t.index ["commentable_id", "commentable_type"], name: "index_comments_on_commentable_id_and_commentable_type"
     t.index ["deleted_at"], name: "index_comments_on_deleted_at"
+    t.index ["parent_comment_id"], name: "index_comments_on_parent_comment_id"
   end
 
   create_table "field_test_memberships", force: :cascade do |t|
@@ -619,6 +623,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_11_17_032200) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "close_friend_memberships", "accounts"
   add_foreign_key "close_friend_memberships", "accounts", column: "close_friend_id"
+  add_foreign_key "comments", "accounts"
+  add_foreign_key "comments", "comments", column: "parent_comment_id"
   add_foreign_key "follow_requests", "accounts", column: "target_account_id"
   add_foreign_key "oauth_access_grants", "oauth_applications", column: "application_id"
   add_foreign_key "oauth_access_grants", "users", column: "resource_owner_id"

@@ -60,12 +60,16 @@ end
   end
   Follow.insert_all(follows) if follows.any?
 
-f = Down.download("http://picsum.photos/1000/1000")
-u = User.first
-post = u.account.posts.build
-asset = post.assets.build
-asset.attachment.attach(io: f, filename: "#{SecureRandom.hex(120)}-#{f.path.split("/")[-1]}")
-asset.save!
-f.close!
+  f = Down.download("http://picsum.photos/1000/1000")
+  u = User.first
+  post = u.account.posts.build
+  asset = post.assets.build
+  asset.attachment.attach(io: f, filename: "#{SecureRandom.hex(120)}-#{f.path.split("/")[-1]}")
+  asset.save!
+  f.close!
+end
 
-Follow.counter_culture_fix_counts verbose: true
+Follow.counter_culture_fix_counts(verbose: true)
+
+
+Admin.create_with(password: "password").find_or_create_by!(email: "a@mail.com")
