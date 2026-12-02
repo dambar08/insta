@@ -4,6 +4,8 @@
     <p class="text-sm font-semibold uppercase tracking-[0.16em] text-rose-700 dark:text-rose-300">Your corner of insta</p>
     <h1 class="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">Home</h1>
     <p class="mt-2 text-slate-600 dark:text-slate-400">A little catch-up with the people sharing on insta.</p>
+    <%= link_to "Share a post", new_users_post_path,
+      class: "mt-5 inline-flex min-h-11 items-center justify-center rounded-full bg-rose-600 px-5 font-semibold text-white hover:bg-rose-700" %>
   </header>
 
   <% if @posts.any? %>

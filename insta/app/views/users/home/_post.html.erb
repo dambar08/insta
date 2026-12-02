@@ -49,6 +49,22 @@
           class: "min-h-10 rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800" %>
       <% end %>
       <span class="text-sm text-slate-600 dark:text-slate-400"><%= pluralize(post.likes_count, "like") %></span>
+      <% bookmark_id = bookmark_ids_by_post_id[post.id] %>
+      <% if bookmark_id %>
+        <%= button_to "Remove bookmark", users_bookmark_path(bookmark_id), method: :delete,
+          class: "min-h-10 rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold dark:border-slate-700" %>
+      <% else %>
+        <%= button_to "Save post to bookmarks", users_bookmarks_path,
+          params: { bookmark: { post_id: post.id } },
+          class: "min-h-10 rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold dark:border-slate-700" %>
+      <% end %>
+      <% if post.account_id == current_account.id %>
+        <%= link_to "Edit post", edit_users_post_path(post),
+          class: "text-sm font-semibold underline-offset-4 hover:underline" %>
+        <%= button_to "Delete post", users_post_path(post), method: :delete,
+          class: "text-sm font-semibold text-rose-700 underline-offset-4 hover:underline dark:text-rose-300" %>
+      <% end %>
     </div>
   </div>
+  <%= render "comments", post: post, account: account, comments: comments_by_post_id.fetch(post.id, []) %>
 </article>

@@ -15,7 +15,8 @@ class ProfilesController < ApplicationController
     @is_close_friend = @viewer&.close_friends&.exists?(@account.id) || false
     @can_view_posts = !@account.private_account || @is_following || @viewer == @account
     @posts = @can_view_posts ? @account.posts.from_available_accounts.order(created_at: :desc, id: :desc) : Post.none
-    @assets_by_post_id = Asset.where(viewable_type: "Post", viewable_id: @posts.map(&:id))
+    @assets_by_post_id = Asset.includes(attachment_attachment: :blob)
+      .where(viewable_type: "Post", viewable_id: @posts.map(&:id))
       .group_by(&:viewable_id)
   end
 

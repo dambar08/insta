@@ -1,71 +1,43 @@
-class Users::BookmarksController < Users::ApplicationController
-  before_action :set_bookmark, only: [:show, :edit, :update, :destroy]
+# frozen_string_literal: true
 
-  # GET /users/bookmarks or /users/bookmarks.json
-  def index
-    @pagy, @bookmarks = pagy(current_account.bookmarks)
-  end
+module Users
+  class BookmarksController < ApplicationController
+    before_action :set_bookmark, only: :destroy
 
-  # GET /users/bookmarks/1 or /users/bookmarks/1.json
-  def show
-  end
+    def index
+      @pagy, @bookmarks = pagy(
+        current_account.bookmarks.includes(:bookmarkable).order(created_at: :desc),
+      )
+    end
 
-  # GET /users/bookmarks/new
-  def new
-    @bookmark = Bookmark.new
-  end
+    def create
+      post = Post.find_by(id: bookmark_params[:post_id])
+      return head :not_found unless post&.visible_to?(current_account)
 
-  # GET /users/bookmarks/1/edit
-  def edit
-  end
+      @bookmark = current_account.bookmarks.find_or_initialize_by(bookmarkable: post)
+      return redirect_to users_bookmarks_path, notice: t("flash.users.bookmarks.created") if @bookmark.persisted?
 
-  # POST /users/bookmarks or /users/bookmarks.json
-  def create
-    @bookmark = Bookmark.new(bookmark_params)
-
-    respond_to do |format|
       if @bookmark.save
-        format.html { redirect_to [:users, @bookmark], notice: "Bookmark was successfully created." }
-        format.json { render :show, status: :created, location: @bookmark }
+        redirect_to users_bookmarks_path, notice: t("flash.users.bookmarks.created")
       else
-        format.html { render :new, status: :unprocessable_entity }
-        format.json { render json: @bookmark.errors, status: :unprocessable_entity }
+        render plain: @bookmark.errors.full_messages.to_sentence, status: :unprocessable_entity
       end
     end
-  end
 
-  # PATCH/PUT /users/bookmarks/1 or /users/bookmarks/1.json
-  def update
-    respond_to do |format|
-      if @bookmark.update(bookmark_params)
-        format.html { redirect_to [:users, @bookmark], notice: "Bookmark was successfully updated." }
-        format.json { render :show, status: :ok, location: @bookmark }
-      else
-        format.html { render :edit, status: :unprocessable_entity }
-        format.json { render json: @bookmark.errors, status: :unprocessable_entity }
-      end
+    def destroy
+      @bookmark.destroy!
+      redirect_to users_bookmarks_path, status: :see_other, notice: t("flash.users.bookmarks.deleted")
     end
-  end
 
-  # DELETE /users/bookmarks/1 or /users/bookmarks/1.json
-  def destroy
-    @bookmark.destroy!
+    private
 
-    respond_to do |format|
-      format.html { redirect_to users_bookmarks_path, status: :see_other, notice: "Bookmark was successfully destroyed." }
-      format.json { head :no_content }
+    def set_bookmark
+      @bookmark = current_account.bookmarks.find_by(id: params[:id])
+      head :not_found unless @bookmark
     end
-  end
 
-  private
-
-  # Use callbacks to share common setup or constraints between actions.
-  def set_bookmark
-    @bookmark = Bookmark.find(params[:id])
-  end
-
-  # Only allow a list of trusted parameters through.
-  def bookmark_params
-    params.fetch(:bookmark, {})
+    def bookmark_params
+      params.require(:bookmark).permit(:post_id)
+    end
   end
 end

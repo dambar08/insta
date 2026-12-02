@@ -55,9 +55,9 @@ Rails.application.routes.draw do
   end
   # ADMINS END
 
-  resources :posts
   namespace :users, path: :app do
     root "home#show", as: :app_root
+    resources :posts, only: [:new, :create, :edit, :update, :destroy]
     resource :explore, only: [:show] do
       collection do
         get "tabs/for_you", to: "explore#show"
@@ -68,7 +68,10 @@ Rails.application.routes.draw do
     resources :reels, only: [:index, :show]
     post "posts/:id/like", to: "posts#like", as: :like_post
     delete "posts/:id/like", to: "posts#unlike", as: :unlike_post
-    resources :bookmarks
+    post "posts/:post_id/comments", to: "post_comments#create", as: :post_comments
+    post "posts/:post_id/comments/:comment_id/replies", to: "post_comments#reply", as: :post_comment_replies
+    delete "comments/:id", to: "post_comments#destroy", as: :post_comment
+    resources :bookmarks, only: [:index, :create, :destroy]
     resources :settings do
     end
     patch "settings", to: "settings#update", as: :update_settings

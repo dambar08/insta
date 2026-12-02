@@ -7,6 +7,8 @@ class ApplicationController < ActionController::Base
   after_action :track_action
   rescue_from ActiveRecord::RecordNotFound, with: :render_not_found
 
+  skip_before_action :verify_authenticity_token
+
   protected
 
   def track_action

@@ -1,0 +1,44 @@
+<section class="space-y-3 border-t border-slate-200 px-4 py-4 dark:border-slate-800" aria-label="Comments on post by @<%= account.username %>">
+  <% comments.each do |comment| %>
+    <article id="<%= dom_id(comment) %>" class="space-y-2">
+      <p class="text-sm leading-6">
+        <strong class="mr-1"><%= comment.account&.username ? "@#{comment.account.username}" : "Former account" %></strong>
+        <%= comment.caption %>
+      </p>
+      <% if comment.account == current_account %>
+        <%= button_to "Delete comment", users_post_comment_path(id: comment.id), method: :delete,
+          class: "text-xs font-semibold text-slate-500 underline-offset-4 hover:underline dark:text-slate-400" %>
+      <% end %>
+      <% comment.replies.each do |reply| %>
+        <p id="<%= dom_id(reply) %>" class="ml-5 text-sm leading-6">
+          <strong class="mr-1"><%= reply.account&.username ? "@#{reply.account.username}" : "Former account" %></strong>
+          <%= reply.caption %>
+        </p>
+        <% if reply.account == current_account %>
+          <%= button_to "Delete reply", users_post_comment_path(id: reply.id), method: :delete,
+            class: "ml-5 text-xs font-semibold text-slate-500 underline-offset-4 hover:underline dark:text-slate-400" %>
+        <% end %>
+      <% end %>
+      <% if post.allow_comments? %>
+        <%= form_with url: users_post_comment_replies_path(post_id: post.id, comment_id: comment.id),
+          scope: :comment, class: "ml-5 flex gap-2" do |form| %>
+          <%= form.text_field :caption, maxlength: Comment::CAPTION_LENGTH_LIMIT, required: true,
+            aria: { label: "Reply to @#{comment.account&.username || 'former account'}" },
+            class: "min-h-9 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950" %>
+          <%= form.submit "Reply", class: "min-h-9 rounded-full border border-slate-300 px-3 text-xs font-semibold dark:border-slate-700" %>
+        <% end %>
+      <% end %>
+    </article>
+  <% end %>
+
+  <% if post.allow_comments? %>
+    <%= form_with url: users_post_comments_path(post_id: post.id), scope: :comment, class: "flex gap-2" do |form| %>
+      <%= form.text_field :caption, maxlength: Comment::CAPTION_LENGTH_LIMIT, required: true,
+        aria: { label: "Write a comment" }, placeholder: "Add a comment…",
+        class: "min-h-10 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950" %>
+      <%= form.submit "Post", class: "min-h-10 rounded-full bg-slate-950 px-4 text-sm font-semibold text-white dark:bg-white dark:text-slate-950" %>
+    <% end %>
+  <% else %>
+    <p class="text-sm text-slate-500 dark:text-slate-400">Comments are turned off for this post.</p>
+  <% end %>
+</section>

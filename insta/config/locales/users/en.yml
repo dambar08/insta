@@ -9,8 +9,18 @@ en:
         not_pending: "There is no pending account deletion to cancel."
         window_expired: "The cancellation period has ended. Your account is scheduled for permanent deletion."
       posts:
+        created: "Post shared."
+        updated: "Post updated."
+        deleted: "Post deleted."
         liked: "You liked this post."
         unliked: "You removed your like."
+      comments:
+        created: "Comment posted."
+        deleted: "Comment deleted."
+        updated: "Comment updated."
+      bookmarks:
+        created: "Post saved to your bookmarks."
+        deleted: "Post removed from your bookmarks."
       relationships:
         cannot_follow_self: "You cannot follow your own account."
         unavailable: "This account is unavailable."

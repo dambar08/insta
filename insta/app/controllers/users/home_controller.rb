@@ -8,9 +8,22 @@ module Users
       @accounts_by_id = Account.includes(avatar_attachment: :blob)
         .where(id: @posts.map(&:account_id))
         .index_by(&:id)
-      @assets_by_post_id = Asset.where(viewable_type: "Post", viewable_id: @posts.map(&:id))
+      @assets_by_post_id = Asset.includes(:attachment_attachment)
+        .where(viewable_type: "Post", viewable_id: @posts.map(&:id))
         .group_by(&:viewable_id)
       @liked_post_ids = current_account.post_likes.where(post_id: @posts.map(&:id)).pluck(:post_id)
+      @bookmark_ids_by_post_id = current_account.bookmarks
+        .where(bookmarkable_type: "Post", bookmarkable_id: @posts.map(&:id))
+        .pluck(:bookmarkable_id, :id)
+        .to_h
+      @comments_by_post_id = Comment.where(
+        commentable_type: "Post",
+        commentable_id: @posts.map(&:id),
+        parent_comment_id: nil,
+      )
+        .includes(:account, replies: :account)
+        .order(:created_at)
+        .group_by(&:commentable_id)
 
       render partial: "feed_page", layout: false if turbo_frame_request?
     end

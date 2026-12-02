@@ -2,8 +2,9 @@
 
 module Users
   class PostsController < ApplicationController
-    before_action :set_post, only: [:like, :unlike]
+    before_action :set_post, only: [:edit, :update, :destroy, :like, :unlike]
     before_action :ensure_post_visible, only: [:like, :unlike]
+    before_action :ensure_post_owner, only: [:edit, :update, :destroy]
 
     def index
       @pagy, @reels = pagy(Post.includes(:account).order(created_at: :desc), items: 5)
@@ -14,13 +15,41 @@ module Users
       end
     end
 
+    def new
+      @post = current_account.posts.new
+    end
+
+    def edit
+    end
+
     def create
+      attributes = post_params.to_h
+      attachments = attributes.delete("attachments")
+      @post = current_account.posts.new(attributes)
+      assign_attachments(@post, attachments)
+
+      if @post.save
+        redirect_to users_app_root_path, notice: t("flash.users.posts.created")
+      else
+        render :new, status: :unprocessable_entity
+      end
     end
 
     def update
+      attributes = post_params.to_h
+      attachments = attributes.delete("attachments")
+      assign_attachments(@post, attachments)
+
+      if @post.update(attributes)
+        redirect_to users_app_root_path, notice: t("flash.users.posts.updated")
+      else
+        render :edit, status: :unprocessable_entity
+      end
     end
 
     def destroy
+      @post.destroy!
+      redirect_to users_app_root_path, status: :see_other, notice: t("flash.users.posts.deleted")
     end
 
     def like
@@ -39,14 +68,26 @@ module Users
     private
 
     def set_post
-      @post = Post.find(params[:id])
+      @post = Post.find_by(id: params[:id])
+      head :not_found unless @post
     end
 
     def ensure_post_visible
-      private_and_unapproved = @post.account.private_account &&
-        @post.account != current_account && !current_account.following?(@post.account)
+      head :not_found unless @post.visible_to?(current_account)
+    end
 
-      head :not_found if @post.account.blocked_with?(current_account) || private_and_unapproved
+    def ensure_post_owner
+      head :not_found unless @post.account == current_account
+    end
+
+    def post_params
+      params.require(:post).permit(:caption, :allow_comment, attachments: [])
+    end
+
+    def assign_attachments(post, attachments)
+      Array(attachments).each do |attachment|
+        post.assets.build(attachment: attachment)
+      end
     end
   end
 end

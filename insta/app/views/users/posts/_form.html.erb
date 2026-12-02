@@ -1,0 +1,34 @@
+<%= form_with model: [:users, post], class: "mt-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900" do |form| %>
+  <% if post.errors.any? %>
+    <div role="alert" class="rounded-xl bg-rose-50 p-4 text-sm text-rose-800 dark:bg-rose-950 dark:text-rose-200">
+      <h2 class="font-semibold">Please fix these issues before sharing:</h2>
+      <ul class="mt-2 list-inside list-disc">
+        <% post.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= form.label :caption, class: "block text-sm font-semibold" %>
+    <%= form.text_area :caption, maxlength: Post::CAPTION_LENGTH_LIMIT, rows: 5,
+      class: "mt-2 w-full rounded-xl border border-slate-300 bg-white p-3 dark:border-slate-700 dark:bg-slate-950" %>
+  </div>
+
+  <div>
+    <%= form.label :attachments, "Photos or videos", class: "block text-sm font-semibold" %>
+    <%= form.file_field :attachments, multiple: true,
+      accept: Asset::SUPPORTED_CONTENT_TYPES.join(","),
+      class: "mt-2 block w-full text-sm text-slate-600 file:mr-4 file:rounded-full file:border-0 file:bg-rose-50 file:px-4 file:py-2 file:font-semibold file:text-rose-700 dark:text-slate-400 dark:file:bg-rose-950 dark:file:text-rose-200" %>
+    <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Add up to 10 image or video files, each no larger than 25 MB.</p>
+  </div>
+
+  <div class="flex items-start gap-3">
+    <%= form.check_box :allow_comment, class: "mt-1 rounded border-slate-300" %>
+    <%= form.label :allow_comment, "Allow comments", class: "text-sm font-medium" %>
+  </div>
+
+  <%= form.submit post.persisted? ? "Save changes" : "Share post",
+    class: "min-h-11 rounded-full bg-rose-600 px-5 font-semibold text-white hover:bg-rose-700" %>
+<% end %>

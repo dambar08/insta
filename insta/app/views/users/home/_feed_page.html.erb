@@ -1,5 +1,11 @@
 <%= turbo_frame_tag "posts_page_#{@pagy.page}", class: "block space-y-6" do %>
-  <%= render partial: "post", collection: @posts, as: :post, locals: { accounts: @accounts_by_id, assets_by_post_id: @assets_by_post_id, liked_post_ids: @liked_post_ids } %>
+  <%= render partial: "post", collection: @posts, as: :post, locals: {
+    accounts: @accounts_by_id,
+    assets_by_post_id: @assets_by_post_id,
+    liked_post_ids: @liked_post_ids,
+    bookmark_ids_by_post_id: @bookmark_ids_by_post_id,
+    comments_by_post_id: @comments_by_post_id,
+  } %>
 
   <% if @pagy.next %>
     <%= turbo_frame_tag "posts_page_#{@pagy.next}", src: users_app_root_path(page: @pagy.next), loading: "lazy", class: "block" do %>

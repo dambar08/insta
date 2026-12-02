@@ -1,71 +1,62 @@
-class Users::CommentsController < ApplicationController
-  before_action :set_comment, only: [:show, :edit, :update, :destroy]
+# frozen_string_literal: true
 
-  # GET /users/comments or /users/comments.json
-  def index
-    @comments = Comment.all
-  end
+module Users
+  class CommentsController < ApplicationController
+    before_action :set_comment, only: [:show, :edit, :update, :destroy]
 
-  # GET /users/comments/1 or /users/comments/1.json
-  def show
-  end
+    def index
+      @comments = current_account.comments.includes(:account).order(created_at: :desc)
+    end
 
-  # GET /users/comments/new
-  def new
-    @comment = Comment.new
-  end
+    def show
+    end
 
-  # GET /users/comments/1/edit
-  def edit
-  end
+    def new
+      @comment = current_account.comments.new
+    end
 
-  # POST /users/comments or /users/comments.json
-  def create
-    @comment = Comment.new(comment_params)
+    def edit
+    end
 
-    respond_to do |format|
+    def create
+      post = Post.find_by(id: comment_params[:post_id])
+      return head :not_found unless post&.visible_to?(current_account)
+      return head :forbidden unless post.allow_comments?
+
+      @comment = post.comments.build(
+        account: current_account,
+        caption: comment_params[:caption],
+      )
+
       if @comment.save
-        format.html { redirect_to [:users, @comment], notice: "Comment was successfully created." }
-        format.json { render :show, status: :created, location: @comment }
+        redirect_to [:users, @comment], notice: t("flash.users.comments.created")
       else
-        format.html { render :new, status: :unprocessable_entity }
-        format.json { render json: @comment.errors, status: :unprocessable_entity }
+        render :new, status: :unprocessable_entity
       end
     end
-  end
 
-  # PATCH/PUT /users/comments/1 or /users/comments/1.json
-  def update
-    respond_to do |format|
-      if @comment.update(comment_params)
-        format.html { redirect_to [:users, @comment], notice: "Comment was successfully updated." }
-        format.json { render :show, status: :ok, location: @comment }
+    def update
+      if @comment.update(comment_params.except(:post_id))
+        redirect_to [:users, @comment], notice: t("flash.users.comments.updated")
       else
-        format.html { render :edit, status: :unprocessable_entity }
-        format.json { render json: @comment.errors, status: :unprocessable_entity }
+        render :edit, status: :unprocessable_entity
       end
     end
-  end
 
-  # DELETE /users/comments/1 or /users/comments/1.json
-  def destroy
-    @comment.destroy!
-
-    respond_to do |format|
-      format.html { redirect_to users_comments_path, status: :see_other, notice: "Comment was successfully destroyed." }
-      format.json { head :no_content }
+    def destroy
+      @comment.destroy!
+      redirect_to users_comments_path, status: :see_other, notice: t("flash.users.comments.deleted")
     end
-  end
 
-  private
+    private
 
-  # Use callbacks to share common setup or constraints between actions.
-  def set_comment
-    @comment = Comment.find(params[:id])
-  end
+    def set_comment
+      @comment = current_account.comments.find_by(id: params[:id])
+      head :not_found unless @comment
+    end
 
-  # Only allow a list of trusted parameters through.
-  def comment_params
-    params.fetch(:comment, {})
+    def comment_params
+      params.require(:comment).permit(:caption, :post_id)
+    end
   end
 end
