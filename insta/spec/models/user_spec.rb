@@ -38,7 +38,7 @@ require "rails_helper"
 
 RSpec.describe(User, type: :model) do
   describe "associations" do
-    it { is_expected.to(belong_to(:account)) }
+    it { is_expected.to(have_one(:account)) }
     it { is_expected.to(have_many(:ahoy_events)) }
     it { is_expected.to(have_many(:ahoy_visits)) }
     it { is_expected.to(have_many(:access_grants)) }

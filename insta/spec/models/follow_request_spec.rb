@@ -22,5 +22,28 @@
 require 'rails_helper'
 
 RSpec.describe FollowRequest, type: :model do
-  pending "add some examples to (or delete) #{__FILE__}"
+  describe ".limit_for_account" do
+    before do
+      stub_const("FollowRequest::LIMIT", 7_500)
+      stub_const("FollowRequest::RATIO", 1.1)
+    end
+
+    it "uses the global limit while the account is below it" do
+      account = Struct.new(:following_count, :followers_count).new(7_499, 100)
+
+      expect(described_class.limit_for_account(account)).to eq(7_500)
+    end
+
+    it "scales the limit by follower count after reaching the global limit" do
+      account = Struct.new(:following_count, :followers_count).new(7_500, 10_000)
+
+      expect(described_class.limit_for_account(account)).to eq(11_000)
+    end
+
+    it "never lowers the limit below the global threshold" do
+      account = Struct.new(:following_count, :followers_count).new(7_500, 1_000)
+
+      expect(described_class.limit_for_account(account)).to eq(7_500)
+    end
+  end
 end
